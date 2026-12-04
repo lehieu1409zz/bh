@@ -17,6 +17,7 @@ AND,((DOMAIN,api.rc-backup.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN-SUFFIX,locketcamera.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN,us-central1-locket-4252a.cloudfunctions.net),(PROTOCOL,UDP)),REJECT
+
 [Host]
 firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0
 
@@ -36,6 +37,7 @@ firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0
 ^https?:\/\/(www|s)\.youtube\.com\/(pagead|ptracking) _ reject-200
 ^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?adcontext _ reject-200
 (^https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads).+?)&ctier=L(&.+?),ctier,(.+) $1$2$3 302
+
 [Script]
 # === CORE: Mở khóa Gold VIP ===
 revenuecat = type=http-response, pattern=^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts$|subscribers\/[^/]+$), script-path=https://raw.githubusercontent.com/Two1710/Locket-DN/refs/heads/main/locket.js?v=20261120_v18, requires-body=true, max-size=-1, timeout=60
@@ -57,12 +59,13 @@ Spotify scroll ads = type=http-response, pattern=^https:\/\/(spclient\.wg\.spoti
 #Spotify protobuf (remote) = type=http-response, pattern=^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)(\?.*)?$, script-path=https://raw.githubusercontent.com/Two1710/Locket-DN/refs/heads/main/Spotify/spot-proto-eevee.js, requires-body=true, binary-body-mode=true, timeout=10
 Spotify protobuf (local) = type=http-response, pattern=^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)(\?.*)?$, script-path=https://raw.githubusercontent.com/Two1710/Locket-DN/refs/heads/main/Spotify/spot-proto-ev3.js, requires-body=true, binary-body-mode=true, timeout=10
 Spotify protobuf (app 9.1.98+ configuration and attributes) = type=http-response, pattern=^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/Two1710/Locket-DN/refs/heads/main/Spotify/spot-proto-ev3.js, requires-body=true, binary-body-mode=true, timeout=10
+
 # === CORE: Xóa ETag cache (RevenueCat + Firebase Remote Config) ===
 # Firebase phải strip cache header, nếu không app ăn 304 → xài config free cũ → MẤT ICON
 deleteHeader = type=http-request, pattern=^https:\/\/(api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers)|firebaseremoteconfig\.googleapis\.com\/v1\/.+), script-path=https://raw.githubusercontent.com/Two1710/Locket-DN/refs/heads/main/deleteHeader.js?v=20261119_v16, timeout=60
 
 # === CORE: Firebase Remote Config unlock ===
-locket_rc = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/[^\/]+\/.+, script-path=https://raw.githubusercontent.com/lehieu1409zz/bh/refs/heads/main/lock.js?v=20261130_v48, requires-body=true, max-size=-1, timeout=60
+locket_rc = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/[^\/]+\/.+, script-path=https://raw.githubusercontent.com/Two1710/Locket-DN/refs/heads/main/locket_remote.js?v=20261130_v48, requires-body=true, max-size=-1, timeout=60
 
 # === CORE: Badge Gold + Moment Unlocker ===
 locket_badge = type=http-request, pattern=^https:\/\/api\.locketcamera\.com\/changeProfileInfo, script-path=https://raw.githubusercontent.com/Two1710/Locket-DN/refs/heads/main/locket_profile.js?v=20261119_v16, timeout=60
@@ -75,5 +78,6 @@ locket_user = type=http-response, pattern=^https:\/\/api\.locketcamera\.com\/.+,
 # Pattern (moments|upload|post|moment) nuốt luôn upload video. Bật lại ở bản rebuild AI pipeline
 # với pattern hẹp (chỉ ảnh) + bỏ binary-body-mode cho video.
 # locket_ai_filter = type=http-request, pattern=^https:\/\/(api|cdn)\.locketcamera\.com\/.+(moments|upload|post|moment), script-path=https://raw.githubusercontent.com/Two1710/Locket-DN/refs/heads/main/locket_ai.js?v=20261119_v16, requires-body=true, binary-body-mode=true, timeout=60
+
 [MITM]
 hostname = %APPEND% api.revenuecat.com, api.rc-backup.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, cdn.locketcamera.com, *.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net, locket-gold.locket-gold.workers.dev, api-locket-gold.fabicomcam1710.workers.dev, *.googlevideo.com, youtubei.googleapis.com, www.youtube.com, s.youtube.com, -redirector*.googlevideo.com, buy.itunes.apple.com, pclient.wg.spotify.com, *spclient.spotify.com
